@@ -1,6 +1,6 @@
 # Cowboy DTF — motion reels
 
-Five 1080×1920 (9:16) motion reels for [cowboydtf.com](https://cowboydtf.com),
+Six 1080×1920 (9:16) motion reels for [cowboydtf.com](https://cowboydtf.com),
 rendered entirely from code: Three.js scenes, frame-by-frame capture in headless
 Chromium, motion blur by sub-frame accumulation, then bloom, lens streaks,
 filmic tone mapping, vignette and grain.
@@ -24,6 +24,9 @@ filmic tone mapping, vignette and grain.
 | `output/cowboydtf-black-friday-first-order.mp4` | Black Friday, neon colours — 30% off your first order with code COWBOY30, 15 s, with music and sound |
 | `output/cowboydtf-black-friday-first-order-silent.mp4` | Same picture, no audio |
 | `output/cowboydtf-black-friday-first-order-sfx.wav` | Its sound track on its own |
+| `output/cowboydtf-christmas.mp4` | Christmas reel made in Blender — map of the pickup address, overnight & 2nd Day Air shipping, Jimmy the mascot, 20.4 s, with music |
+| `output/cowboydtf-christmas-silent.mp4` | Same picture, no audio |
+| `output/cowboydtf-christmas-sfx.wav` | Its sound track on its own |
 
 ## "Press. Peel. Done." — the cut (20 s, 120 BPM grid)
 
@@ -97,6 +100,41 @@ lilac-white end card. The wording says the code is for the first order
 for both versions live in `src/lib/bf-themes.js` (`GOLD` and `NEON`); render it
 with `--reel bf2`. Its sound track is the same arrangement moved up three
 semitones: `python3 scripts/audio_bf.py output/cowboydtf-black-friday-first-order-sfx.wav --key 3`.
+
+## Christmas reel — made in Blender (20.4 s)
+
+Rendered with Blender 5.3 (EEVEE) from Python: `scripts/xmas/`. Every set,
+material, camera move and text card is built by the scripts; Jimmy, the
+mascot, is the site's own artwork (`assets/brand/jimmy-tshirt.png`) and the
+logo is `assets/brand/logo-full.png`.
+
+| Time | Shot | File |
+|---|---|---|
+| 0–4.8 s | "Merry Christmas from Cowboy DTF" — Jimmy pops up in the snow by a decorated tree and presents | `scripts/xmas/xmas_shots.py` (`shot_a`), set in `xmas_set.py` |
+| 4.8–9.6 s | "Local pickup in Arlington, TX" — Texas with lights on its border, a dive to Dallas–Fort Worth, the pin drops on the shop, address card | `xmas_maps.py` (`shot_b`) |
+| 9.6–14.4 s | "Can't pick up? We ship fast" — US map, shipments fly out of Arlington, OVERNIGHT and 2ND DAY AIR | `xmas_maps.py` (`shot_c`) |
+| 14.4–20.4 s | End card: Merry Christmas, logo, cowboydtf.com, services, address, Jimmy | `xmas_shots.py` (`shot_d`) |
+
+The map uses Census boundaries from the `us-atlas` package
+(`scripts/xmas/make_map_data.mjs` writes `assets/xmas/map.json`). It is a
+stylised county-scale map: the pin marks the shop's area of north-east
+Arlington between Fort Worth and Dallas, and the exact address is on the card.
+The sound track (`scripts/xmas/audio_xmas.py`) is a synthesised sleigh-bell
+waltz of "We Wish You a Merry Christmas" (traditional, public domain).
+
+Rendering needs Blender's Python module (Python 3.13: `pip install bpy==5.3.1`)
+and, without a GPU, Mesa's software OpenGL (`libegl1 libegl-mesa0
+libgl1-mesa-dri`) with `EGL_PLATFORM=surfaceless`:
+
+```bash
+EGL_PLATFORM=surfaceless python scripts/xmas/render_xmas.py --shot A --still 60 --scale 0.5 --samples 4   # test frame
+EGL_PLATFORM=surfaceless python scripts/xmas/render_xmas.py --shot all                                   # frames -> .frames-xmas/
+python3 scripts/xmas/audio_xmas.py                                                                      # sound track
+ffmpeg -framerate 30 -start_number 1 -i .frames-xmas/f_%05d.png -i output/cowboydtf-christmas-sfx.wav \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 256k -shortest -movflags +faststart output/cowboydtf-christmas.mp4
+```
+
+On a 4-core machine without a GPU a full-quality frame takes about 15 s.
 
 All on-screen claims come from the live site. The artwork on the transfers is
 original sample art drawn in `src/lib/designs.js`; the logo files in
