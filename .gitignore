@@ -4,3 +4,7 @@ node_modules/
 *.log
 .frames-uv/
 __pycache__/
+.frames-thanks/
+.frames-bf/
+.frames-bf2/
+.frames-xmas/
