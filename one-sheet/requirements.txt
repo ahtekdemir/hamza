@@ -1,0 +1,11 @@
+bpy==5.3.1
+numpy
+scipy
+scikit-image
+matplotlib
+pillow
+opencv-python-headless
+skia-python
+fonttools
+brotli
+OpenEXR
