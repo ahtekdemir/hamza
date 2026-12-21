@@ -100,4 +100,7 @@ loc[:, 0] += .012 * noise1(T, 3); loc[:, 2] += .006 * noise1(T, 4)
 KF = KG.copy(); KF[3:5, 1] = -.93; ft = lt(KF) + ey; fw = (tg - loc) / np.linalg.norm(tg - loc, axis=1, keepdims=True)      # aim above the horse so the caption gets clear film, but keep focus on its face
 cam = camera(34); foc = ((ft - loc) * fw).sum(1); rack = 1 - .38 * bezier(prog(T, .78, .96), .4, 0, .6, 1) * (1 - bezier(prog(T, .98, 1.10), .2, 0, .1, 1)); foc = foc * rack     # focus snaps in on SHARP DETAIL
 fst = np.exp(np.interp(T, [0, .3, .95, 1.1, 1.6, 2.0, 2.5], np.log([.55, .42, .42, .55, .55, .8, .8]))); key_camera(cam, F, loc, tg, np.interp(T, KT, np.radians([6, -4, -2, 5, 3, 0, 0, 0])), np.interp(T, KT, [38, 34, 33, 30, 29, 36, 40, 40]), foc, fst)
+def calm(*_):   # as the transfer rolls over it mirrors the left softbox straight into the lens; take that one flash out
+    bpy.data.objects['left'].visible_glossy = not 398 <= S.frame_current <= 403
+bpy.app.handlers.frame_change_post.append(calm)
 if __name__ == '__main__': render_frames(a, 270, 419, 's3')

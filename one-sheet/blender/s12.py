@@ -83,7 +83,9 @@ def margins(cw, w, h):   # production text printed in the gutter
         y = (.43 + 9.857 * i) / 60 * h
         for x in (12, w / 2, w - 12): cw.drawLine(x - 8, y, x + 8, y, stroke('#111111', 2.2)); cw.drawLine(x, y - 8, x, y + 8, stroke('#111111', 2.2))
 def margin_tex():
-    import skia; p = os.path.join(TEX, 'margin_100.png'); w, h = 1100, 3000; s = skia.Surface(w, h); margins(s.getCanvas(), w, h); s.makeImageSnapshot().save(p, skia.kPNG)
+    import skia; p = os.path.join(TEX, 'margin_100.png')
+    if os.path.exists(p): return
+    w, h = 1100, 3000; s = skia.Surface(w, h); margins(s.getCanvas(), w, h); s.makeImageSnapshot().save(p, skia.kPNG)
 margin_tex(); ed = np.minimum(np.minimum(guv[:, 0], 1 - guv[:, 0]) * 22, np.minimum(guv[:, 1], 1 - guv[:, 1]) * 60)
 sheet = mesh('sheet', sd[0], gf, uv=guv, attrs=dict(edge=ed), mat=film('film', 'margin', 100, haze=.11, gloss=.05)); cache(sheet, sd, int(F2[0])); key_hide(sheet, [(138, HI)], LO, HI)
 
