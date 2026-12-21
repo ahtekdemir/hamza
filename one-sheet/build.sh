@@ -13,4 +13,5 @@ else
   # four renders side by side use the CPU far better than one; JOBS=n to change
   printf '%s\n' "s12 0/4" "s3 0/2" "s4 0/2" "s5 0/2" "s12 2/4" "s12 1/4" "s3 1/2" "s4 1/2" "s5 1/2" "s12 3/4" | xargs -P "${JOBS:-4}" -L 1 bash -c '"$0" -u blender/$2.py --part $3 --threads 2 --out "$1/frames"' "$PY" "$B"
   "$PY" post/finish.py "$B/frames" "$B/score.wav" output/Cowboy-DTF-One-Sheet.mp4
+  "$PY" blender/cover.py --out "$B/cover"; "$PY" post/cover.py "$B/cover/cover.exr" output/Cowboy-DTF-One-Sheet-Cover.jpg
 fi

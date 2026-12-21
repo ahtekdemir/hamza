@@ -136,8 +136,9 @@ def line(parts, font, width):
 (one, two, shirts), hA = line(['1', '2', ' SHIRTS.'], 'anton-400', 6.35); (o1, l1), (o2, l2), (o3, l3) = one, two, shirts
 (b1, bg), hB = line(['1', ' GANG'], 'anton-400', 5.45); (bs,), hS = line(['SHEET.'], 'anton-400', 5.45); print('type heights', hA, hB, hS)
 bpy.data.objects.remove(b1[0]); zB = 5.42 - hB / 2; zS = zB - hB / 2 - .20 - hS / 2
-yT = .10; hit = in_cubic(prog(T, pop - .13, pop)); sq = ring(T - pop, 5, .3)
-def fly(l): return np.stack([l[0] * (1 + 0 * T), yT - 17 * (1 - hit), l[2] * (1 + 0 * T)], 1)
+yT = .10; pf = prog(T, pop - .13, pop); hit = np.exp(math.log(8) * (1 - (.40 * pf + .60 * pf ** 3)))      # apparent size 8x -> 1x: it comes past the lens already moving
+sq = ring(T - pop, 5, .3)
+def fly(l): return np.stack([l[0] * (1 + 0 * T), yT - 27.2 * (1 - 1 / hit), l[2] * (1 + 0 * T)], 1)
 up = bezier(prog(T, 2.10, 2.62), .5, 0, .15, 1); kg = hB / hA
 P1 = fly(l1); tgt1 = np.array([b1[1][0], yT, zB + b1[1][2]]); P1 = P1 * (1 - up)[:, None] + tgt1 * up[:, None]; P1[:, 1] -= 1.6 * np.sin(math.pi * up); s1 = (1 + .05 * sq) * (1 + (kg - 1) * up); R1 = np.zeros((len(T), 3)); R1[:, 2] = 0
 push = ring(T - slam, 4.2, .3)
