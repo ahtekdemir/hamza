@@ -77,7 +77,7 @@ for fr, e in ((474, 0), (500, 30)): mac.data.energy = e; mac.data.keyframe_inser
 # ---------------------------------------------------------------- camera
 from scipy.interpolate import PchipInterpolator
 KT = [-.05, .45, .98, 1.32, 1.95, 2.62, 3.05]
-KL = np.array([(-.55, -5.2, 3.9), (-.50, -5.0, 3.7), (.10, -4.5, 3.6), (-.42, -1.60, 1.74), (-.18, -1.52, 1.62), (.12, -1.30, 1.55), (.02, -.72, 1.50)])
+KL = np.array([(-.55, -5.2, 3.9), (-.50, -5.0, 3.7), (.10, -4.5, 3.6), (-.54, -2.06, 2.26), (-.26, -2.10, 2.22), (.14, -1.88, 2.16), (.02, -.74, 1.54)])
 KG = np.array([(0, .15, .25), (0, .12, .20), (0, .02, .22), (0, .03, .06), (.0, .06, .12), (0, .05, .08), (0, -.005, .02)])
 lt = lambda K_: np.stack([PchipInterpolator(KT, K_[:, i])(T) for i in range(3)], 1); loc, tg = lt(KL), lt(KG); sh = np.stack([.03 * ring(T - SLAM, 11, .2), 0 * T, .085 * ring(T - SLAM, 9, .22)], 1); loc += sh; tg += sh * .7
 cam = camera(34); fov = np.interp(T, [0, .98, 1.32, 3.05], [37, 36, 34, 32]); foc = np.linalg.norm(tg - loc, axis=1); fst = np.exp(np.interp(T, [0, .9, 1.35, 2.6, 3.0], np.log([1.6, 1.6, .85, .85, 1.1]))); key_camera(cam, F, loc, tg, np.interp(T, KT, np.radians([0, 0, 0, -3, -1, 2, 0])), fov, foc, fst)

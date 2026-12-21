@@ -61,7 +61,7 @@ def new_scene(a, spp=10, world=.55, shutter=.6):
     if a.threads: S.render.threads_mode = 'FIXED'; S.render.threads = a.threads
     c = S.cycles; c.samples = a.spp or spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.adaptive_min_samples = max(4, c.samples // 2)
     c.max_bounces = 6; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 2; c.transparent_max_bounces = 14; c.caustics_reflective = c.caustics_refractive = False
-    c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.blur_glossy = .5; c.seed = 7; c.use_animated_seed = False
+    c.use_light_tree = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12; c.blur_glossy = .5; c.seed = 7; c.use_animated_seed = False
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = os.environ.get('PREF', 'ACCURATE')
     S.render.use_persistent_data = True; S.render.use_motion_blur = shutter > 0; S.render.motion_blur_shutter = shutter
     S.view_settings.view_transform = 'Standard'; S.render.film_transparent = False
@@ -142,7 +142,16 @@ def render_frames(a, lo, hi, tag=''):
     for f in fr:
         p = os.path.join(a.out, f'{f:04d}.exr')
         if os.path.exists(p) and os.path.getsize(p) > 1000 and not os.environ.get('FORCE'): continue
-        t = time.time(); S.frame_set(f); S.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'FRAME {f} {time.time() - t:.1f}s {tag}', flush=True)
+        shoot(a, f, f, p, tag)
+
+# Frames dominated by motion blur or a camera whip. Resolution is invisible there but time samples are not, so they trade one for the other.
+FAST = [(14, 66), (121, 178), (250, 288), (318, 332), (363, 450), (479, 499), (600, 646), (712, 749), (880, 899)]
+def shoot(a, f, scene_frame, p, tag=''):
+    """Render one frame; the file only takes its final name once it is complete, so an interrupted run can simply be restarted."""
+    S = bpy.context.scene; t = time.time()
+    if a.scale == 100 and not a.spp:
+        fast = any(x <= f <= y for x, y in FAST); S.render.resolution_percentage = 70 if fast else 100; S.cycles.samples = 7 if fast else 4; S.cycles.adaptive_min_samples = 4
+    tmp = p[:-4] + '.part.exr'; S.frame_set(scene_frame); S.render.filepath = tmp; bpy.ops.render.render(write_still=True); os.replace(tmp, p); print(f'FRAME {f} {time.time() - t:.1f}s {tag}', flush=True)
 
 # ---------------------------------------------------------------- geometry
 def mesh(name, v, f, uv=None, smooth_shade=True, attrs=None, mat=None, uv2=None):

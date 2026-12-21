@@ -7,10 +7,10 @@ FAB = dict(black='#0D0D0E', white='#EFEFEC', red='#C90511', silver='#BDBDBD')
 n = 40; th = np.linspace(0, math.pi / 2, n); prof = [(-40, -1.9)] + [(3.2 + 2.6 * math.sin(q), .7 - 2.6 * math.cos(q)) for q in th] + [(5.8, 40)]; v = [(x, y, z) for y, z in prof for x in (-40, 40)]; m = len(prof)
 mesh('cyc', v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(m - 1)], mat=flat('cyc', '#FAFAF8', .54, .60))
 area('key', (-7, -9, 8.5), (0, 0, 0), 3.6, 1080, (1, .985, .96)); area('fill', (9, -11, 3), (0, 0, 0), 6, 260, (.95, .975, 1)); area('rimL', (-5, 3.6, 5.5), (0, 0, .3), 2.4, 300, size_y=.6); area('rimR', (5, 3.4, 5), (0, 0, .3), 2.4, 260, size_y=.6)
-key_ambient([LO, 604, 640], [.24, .24, .48])
+key_ambient([LO, 604, 640, 730, 744, HI], [.24, .24, .48, .48, .86, .86])       # the last lift takes the red shirt up to the exact brand red
 tees = [Tee('hang0'), Tee('hang1'), Tee('hang2')]; base = tees[0]
 #        design      cloth    variant  x      y     z     yaw  arrival  from  scale
-CAST = [('mustang', 'black', 0, 0.0, -1.0, -.70, 0, .92, 0, .87), ('dice', 'red', 1, -1.44, .30, -.44, 12, .62, -1, .80), ('flower', 'white', 2, 1.44, .30, -.44, -12, .74, 1, .80),
+CAST = [('mustang', 'black', 0, 0.0, -1.0, -.80, 0, .92, 0, .80), ('dice', 'red', 1, -1.47, .30, -.44, 12, .62, -1, .80), ('flower', 'white', 2, 1.50, .30, -.44, -12, .74, 1, .80),
         ('sunset', 'black', 1, -1.30, 1.6, .80, 9, .86, -1, .62), ('fullsend', 'red', 2, 1.30, 1.6, .80, -9, .98, 1, .62), ('warp', 'silver', 0, 0, 1.75, .92, 3, 1.10, 0, .62)]
 red_go = cues.RED_GO[0] - 10
 for i, (n_, col_, var, x, y, z, yaw, ta, sd, scl) in enumerate(CAST):
@@ -31,9 +31,9 @@ redm, blk = flat('type', RED, .86, .16), flat('typeb', '#111111', .8, .5)
 def slam(s, w, z, t0, mat, sx):   # slides in on its baseline behind a hard mask of speed, then kisses its mark
     o, h = type3d(s, 'anton-400', w, mat, depth=.12, bevel=.006); k = bezier(prog(T, t0 - .16, t0), .35, 0, .5, 1); b = ring(T - t0, 4.2, .34); out = in_cubic(prog(T, 2.02, 2.36))
     key_xform(o, F, np.stack([sx * 7.0 * (1 - k) - sx * .10 * b + 0 * T, .9 + 0 * T, z + 0 * T + 3.2 * out], 1), np.stack([0 * T, 0 * T, 0 * T], 1), 1 + 0 * T); key_hide(o, [(int((10 + t0 - .17) * 60), HI)], LO, HI); return h
-h1 = slam('YOUR DESIGNS.', 3.70, 2.70, cues.WORDS5[0][1] - 10, redm, -1); h2 = slam('YOUR BRAND.', 3.70, 1.98, cues.WORDS5[1][1] - 10, blk, 1); print('type heights', h1, h2)
+h1 = slam('YOUR DESIGNS.', 3.55, 2.70, cues.WORDS5[0][1] - 10, redm, -1); h2 = slam('YOUR BRAND.', 3.55, 1.98, cues.WORDS5[1][1] - 10, blk, 1); print('type heights', h1, h2)
 from scipy.interpolate import PchipInterpolator
-cam = camera(30); k = bezier(prog(T, -.04, .95), .20, .42, .22, 1); D = np.exp(math.log(1.45) * (1 - k) + math.log(13.4) * k) * (1 - .05 * smooth(prog(T, .95, 2.4)))
+cam = camera(30); k = bezier(prog(T, -.04, .95), .20, .42, .22, 1); D = np.exp(math.log(1.34) * (1 - k) + math.log(13.4) * k) * (1 - .05 * smooth(prog(T, .95, 2.4)))
 RM = rotm(HR[:, 0], HR[:, 1], HR[:, 2]); pr = HP + (RM @ np.array([.02, -.40, .02])); nv = RM @ np.array([-.04, -1, .22]); wide = np.array([0, -.4, .78]); kd = bezier(prog(T, .06, .95), .35, 0, .3, 1); tg = pr * (1 - k)[:, None] + wide * k[:, None]; dv = nv * (1 - kd)[:, None] + np.array([0, -1, .045]) * kd[:, None]; dv /= np.linalg.norm(dv, axis=1, keepdims=True); loc = tg + dv * D[:, None]
 sh = np.stack([.05 * ring(T - .5, 9, .25) - .05 * ring(T - 1.25, 9, .25), 0 * T, 0 * T], 1); loc += sh; tg = tg + sh; foc = np.where(k < .98, np.linalg.norm(tg - loc, axis=1), 0); foc = np.linalg.norm(np.array([0, -1.4, -.4]) - loc, axis=1) * k + np.linalg.norm(tg - loc, axis=1) * (1 - k)
 key_camera(cam, F, loc, tg, np.radians(5) * (1 - k), None, foc, np.exp(np.interp(k, [0, 1], np.log([.6, 1.1]))))

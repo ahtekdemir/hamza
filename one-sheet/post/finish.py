@@ -33,12 +33,18 @@ def card(f):
 def zoom(t):   # end card shrinks with the pull-back so it lives on the fabric
     if t < C.OUT: return 1.0
     x0, x = .30, max(0, (15 - t) / .30); return math.exp(-(2.55 * (1 - max(0, x) ** 2.2) + .55 * (t - C.OUT)))
+def brand_red(y, f):
+    """As the red shirt takes over the screen, settle its cloth onto the exact brand red so the hand-off to the card is seamless."""
+    k = min(1, max(0, (f - 728) / 14))
+    if k <= 0: return y
+    g, r = y[..., :2].max(-1), y[..., 2]; m = np.clip((r - g - .22) / .22, 0, 1)[..., None] * k; lum = cv2.GaussianBlur(r, (0, 0), 3); rel = np.clip(r / np.maximum(np.percentile(lum[m[..., 0] > 0], 70) if (m > 0).any() else 1, .2), .45, 1.08)[..., None]
+    return y * (1 - m) + (BRAND * rel).clip(0, 1) * m
 def frame(f):
     t = f / 60
-    if f < F_RED0: y = fr(f)
+    if f < F_RED0: y = brand_red(fr(f), f)
     elif f < F_LOOP:
         y = card(f)
-        if f < F_RED1: k = (f - F_RED0 + 1) / (F_RED1 - F_RED0 + 1); y = fr(f - f % STEP) * (1 - k) + y * k
+        if f < F_RED1: k = (f - F_RED0 + 1) / (F_RED1 - F_RED0 + 1); y = brand_red(fr(f - f % STEP), f) * (1 - k) + y * k
     else: y = fr(f); k = max(0, 1 - (f - F_LOOP + 1) / 6); y = y * (1 - k) + card(f) * k
     if 4.5 <= t < 7.0: y = y * (1 - .42 * np.clip(1 - (YY - 300) / 640, 0, 1)[..., None] * min(1, (t - 4.5) / .2) * min(1, (7.0 - t) / .1))      # quiet the top third behind white type
     l = overlay.layer(t, zoom)

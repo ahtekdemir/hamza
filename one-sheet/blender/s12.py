@@ -14,10 +14,10 @@ SC = .95; PX, PZ = 2.52, 2.62
 # ------------------------------------------------------------------ lights + cyc
 wall = mesh('wall', [(-40, 1.5, -40), (40, 1.5, -40), (40, 1.5, 40), (-40, 1.5, 40)], [(0, 1, 2, 3)], mat=flat('wall', '#FAFAF8', .56, .62))
 area('key', (-14, -21, 16), (0, 0, 0), 7, 4700, (1, .985, .96)); area('fill', (12, -16, 3), (0, 0, 0), 9, 480, (.95, .975, 1)); area('rim', (3, -1.5, 13), (0, 0, 2), 6, 500, size_y=1.2)
-mk = area('macro', (-2.4, -.95, 2.9), (0, -.42, 1.3), .55, 92, (1, .97, .92))   # raking light that carves the knit in the opening macro
+mk = area('macro', (-2.4, -.95, 2.9), (0, -.42, 1.3), .55, 135, (1, .97, .92))   # raking light that carves the knit in the opening macro
 mk.data.keyframe_insert('energy', frame=22); mk.data.energy = 0; mk.data.keyframe_insert('energy', frame=44)
 
-key_ambient([-20, 14, 44], [.10, .10, .50])
+key_ambient([-20, 14, 44], [.125, .125, .50])
 for n_, e_ in (('key', 4700), ('fill', 480)):
     l_ = bpy.data.lights[n_]; l_.energy = e_ * .22; l_.keyframe_insert('energy', frame=14); l_.energy = e_; l_.keyframe_insert('energy', frame=44)
 
@@ -131,7 +131,7 @@ def line(parts, font, width):
     A, B = min(q[1] for q in info), max(q[2] for q in info); y0, y1 = min(q[3] for q in info), max(q[4] for q in info); k = width / (B - A); out = []
     for p, lo, hi, bo, to in info: o, h = type3d(p.strip(), font, (hi - lo) * k, red3d, depth=.16, name='t_' + p.strip(), bevel=.008); out.append((o, np.array([((lo + hi) / 2 - (A + B) / 2) * k, 0, ((bo + to) / 2 - (y0 + y1) / 2) * k])))
     return out, (y1 - y0) * k
-(one, two, shirts), hA = line(['1', '2', ' SHIRTS.'], 'anton-400', 6.8); (o1, l1), (o2, l2), (o3, l3) = one, two, shirts
+(one, two, shirts), hA = line(['1', '2', ' SHIRTS.'], 'anton-400', 6.35); (o1, l1), (o2, l2), (o3, l3) = one, two, shirts
 (b1, bg), hB = line(['1', ' GANG'], 'anton-400', 5.45); (bs,), hS = line(['SHEET.'], 'anton-400', 5.45); print('type heights', hA, hB, hS)
 bpy.data.objects.remove(b1[0]); zB = 5.42 - hB / 2; zS = zB - hB / 2 - .20 - hS / 2
 yT = .10; hit = in_cubic(prog(T, pop - .13, pop)); sq = ring(T - pop, 5, .3)
@@ -175,4 +175,4 @@ if __name__ == '__main__':
     for f in lo[i::n]:
         p = os.path.join(a.out, f'{f:04d}.exr')
         if os.path.exists(p) and not os.environ.get('FORCE'): continue
-        t = time.time(); S.frame_set(f - 900); S.render.filepath = p; bpy.ops.render.render(write_still=True); print(f'FRAME {f} {time.time() - t:.1f}s loop', flush=True)
+        shoot(a, f, f - 900, p, 'loop')

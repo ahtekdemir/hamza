@@ -92,11 +92,12 @@ key_hide(tr_o, [(int((tl + 4.5) * FPS), HI)], LO, HI); key_hide(mu, [(LO, int((t
 area('strip', (-.4, 2.2, 2.6), (0, -.6, 0), 2.6, 46, (1, .97, .93), size_y=.35); area('left', (-2.6, -1.8, 1.9), (0, -.6, 0), .9, 74, (1, 1, 1)); area('redkick', (2.6, .2, .9), (.3, 0, .1), .6, 10, (1, .10, .06)); area('top', (.4, -1.6, 3.4), (.2, -.9, 0), 1.4, 58, (.96, .98, 1))
 KT = [-.02, .30, .80, 1.02, 1.55, 1.78, 2.08, 2.52]
 KL = np.array([(-.50, -2.55, .92), (-.95, -1.10, .60), (-.72, -1.04, .56), (.16, -1.70, .92), (.24, -1.62, .84), (.40, -2.70, 1.30), (.10, -3.55, 1.95), (0, -3.70, 2.15)])
-KG = np.array([(-.52, -1.2, 0), (-.50, .06, .02), (-.46, .06, .02), (.285, -.93, .01), (.285, -.93, .01), (.30, -.95, .06), (.05, -.62, .25), (0, -.95, .75)])
+KG = np.array([(-.52, -1.2, 0), (-.50, .06, .02), (-.46, .06, .02), (.285, -.80, .01), (.285, -.80, .01), (.30, -.95, .06), (.05, -.62, .25), (0, -.95, .75)])
 from scipy.interpolate import PchipInterpolator, CubicSpline
 lt = lambda Kx: np.stack([PchipInterpolator(KT, Kx[:, i])(T) for i in range(3)], 1); from scipy.ndimage import gaussian_filter1d
 loc, tg = lt(KL), lt(KG); ey = (prog(T, .85, 1.02) * (1 - smooth(prog(T, 1.55, 1.8))))[:, None] * np.array([0, 1, 0]) * (Y0 - .9857 + .075 - fd + .93)[:, None]; loc += ey; tg += ey      # track the artwork as it feeds
 loc[:, 0] += .012 * noise1(T, 3); loc[:, 2] += .006 * noise1(T, 4)
-cam = camera(34); foc = np.linalg.norm(tg - loc, axis=1); rack = 1 - .38 * bezier(prog(T, .78, .96), .4, 0, .6, 1) * (1 - bezier(prog(T, .98, 1.10), .2, 0, .1, 1)); foc = foc * rack     # focus snaps in on SHARP DETAIL
+KF = KG.copy(); KF[3:5, 1] = -.93; ft = lt(KF) + ey; fw = (tg - loc) / np.linalg.norm(tg - loc, axis=1, keepdims=True)      # aim above the horse so the caption gets clear film, but keep focus on its face
+cam = camera(34); foc = ((ft - loc) * fw).sum(1); rack = 1 - .38 * bezier(prog(T, .78, .96), .4, 0, .6, 1) * (1 - bezier(prog(T, .98, 1.10), .2, 0, .1, 1)); foc = foc * rack     # focus snaps in on SHARP DETAIL
 fst = np.exp(np.interp(T, [0, .3, .95, 1.1, 1.6, 2.0, 2.5], np.log([.55, .42, .42, .55, .55, .8, .8]))); key_camera(cam, F, loc, tg, np.interp(T, KT, np.radians([6, -4, -2, 5, 3, 0, 0, 0])), np.interp(T, KT, [38, 34, 33, 30, 29, 36, 40, 40]), foc, fst)
 if __name__ == '__main__': render_frames(a, 270, 419, 's3')
